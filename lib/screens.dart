@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'data.dart';
 import 'main.dart';
@@ -19,6 +22,17 @@ AppBar bar(BuildContext c, String title, {bool back = false}) => AppBar(
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
     );
 
+final _cache = <String, Uint8List>{};
+ImageProvider? imgProv(String s) {
+  if (s.isEmpty) return null;
+  if (s.startsWith('http')) return NetworkImage(s);
+  try {
+    return MemoryImage(_cache.putIfAbsent(s, () => base64Decode(s)));
+  } catch (_) {
+    return null;
+  }
+}
+
 class Thumb extends StatelessWidget {
   const Thumb(this.p, {super.key, this.w = 56, this.h = 74});
   final Phone p;
@@ -26,15 +40,14 @@ class Thumb extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final icon = Icon(Icons.smartphone_rounded, size: w * .5);
+    final pr = imgProv(p.img);
     return ClipRRect(
       borderRadius: BorderRadius.circular(10),
       child: Container(
         width: w,
         height: h,
         color: Theme.of(c).colorScheme.surfaceContainerHighest,
-        child: p.img.isEmpty
-            ? icon
-            : Image.network(p.img, fit: BoxFit.contain, errorBuilder: (_, __, ___) => icon),
+        child: pr == null ? icon : Image(image: pr, fit: BoxFit.contain, errorBuilder: (_, __, ___) => icon),
       ),
     );
   }
@@ -209,7 +222,7 @@ class PhonesTab extends StatelessWidget {
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: i == 0 ? Theme.of(c).colorScheme.onPrimary : null)),
-                      Text('${phones.where((p) => p.brand == brands[i]).length} ${s.t('count')}',
+                      Text('${s.phones.where((p) => p.brand == brands[i]).length} ${s.t('count')}',
                           style: TextStyle(color: i == 0 ? Theme.of(c).colorScheme.onPrimary : Colors.grey)),
                     ]),
                   ),
@@ -225,8 +238,8 @@ class BrandScreen extends StatelessWidget {
   final AppState s;
   final String brand;
   @override
-  Widget build(BuildContext c) {
-    final list = phones.where((p) => p.brand == brand).toList();
+  Widget build(BuildContext c) => ListenableBuilder(listenable: s, builder: (c, _) {
+    final list = s.phones.where((p) => p.brand == brand).toList();
     return Scaffold(
       appBar: bar(c, brand, back: true),
       body: list.isEmpty
@@ -236,7 +249,7 @@ class BrandScreen extends StatelessWidget {
                 PhoneTile(s, p, () => Navigator.push(c, MaterialPageRoute(builder: (_) => PhoneScreen(s, p)))),
             ]),
     );
-  }
+  });
 }
 
 class PhoneScreen extends StatelessWidget {
@@ -301,11 +314,14 @@ class PickScreen extends StatelessWidget {
   final AppState s;
   final Phone? exclude;
   @override
-  Widget build(BuildContext c) => Scaffold(
-        appBar: bar(c, s.t(exclude == null ? 'pick1' : 'pick2'), back: true),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          for (final p in phones.where((p) => p.id != exclude?.id)) PhoneTile(s, p, () => Navigator.pop(c, p)),
-        ]),
+  Widget build(BuildContext c) => ListenableBuilder(
+        listenable: s,
+        builder: (c, _) => Scaffold(
+          appBar: bar(c, s.t(exclude == null ? 'pick1' : 'pick2'), back: true),
+          body: ListView(padding: const EdgeInsets.all(16), children: [
+            for (final p in s.phones.where((p) => p.id != exclude?.id)) PhoneTile(s, p, () => Navigator.pop(c, p)),
+          ]),
+        ),
       );
 }
 
@@ -317,12 +333,13 @@ class NewsTab extends StatelessWidget {
   Widget build(BuildContext c) => Scaffold(
         appBar: bar(c, s.t('news')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
-          for (final n in news)
+          if (s.news.isEmpty) Text(s.t('noNews')),
+          for (final n in s.news)
             Card(
               clipBehavior: Clip.antiAlias,
               margin: const EdgeInsets.only(bottom: 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (n.img.isNotEmpty) Image.network(n.img, height: 180, width: double.infinity, fit: BoxFit.cover),
+                if (imgProv(n.img) != null) Image(image: imgProv(n.img)!, height: 180, width: double.infinity, fit: BoxFit.cover),
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -371,6 +388,11 @@ class SettingsTab extends StatelessWidget {
             opt(c, s.t('light'), s.theme == 'light', () => s.setTheme('light')),
             opt(c, s.t('dark'), s.theme == 'dark', () => s.setTheme('dark')),
             opt(c, s.t('system'), s.theme == 'system', () => s.setTheme('system')),
+            if (s.status.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(s.status, style: const TextStyle(color: Colors.red, fontSize: 12)),
+              ),
           ]),
         ),
       );
