@@ -1,12 +1,24 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'data.dart';
 import 'screens.dart';
 
+const firebaseOptions = FirebaseOptions(
+  apiKey: 'AIzaSyBbtQ8H9P4OH_eH5pQ72pa7UNfGd9yW9N8',
+  appId: '1:267103695678:android:52b9ad154bfbab2fdc726f',
+  messagingSenderId: '267103695678',
+  projectId: 'mobile-reviews-d8ebc',
+);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(App(AppState(prefs)));
+  final s = AppState(prefs);
+  runApp(App(s));
+  s.init();
 }
 
 class AppState extends ChangeNotifier {
@@ -15,6 +27,9 @@ class AppState extends ChangeNotifier {
         theme = prefs.getString('theme') ?? 'system';
   final SharedPreferences prefs;
   String lang, theme;
+  String status = '';
+  List<Phone> phones = [];
+  List<NewsItem> news = [];
 
   String t(String k) => tr[lang]![k] ?? tr['en']![k] ?? k;
   bool get rtl => lang == 'ar';
@@ -34,6 +49,33 @@ class AppState extends ChangeNotifier {
     theme = v;
     prefs.setString('theme', v);
     notifyListeners();
+  }
+
+  void _err(Object e) {
+    status = '$e';
+    notifyListeners();
+  }
+
+  Future<void> init() async {
+    try {
+      await Firebase.initializeApp(options: firebaseOptions);
+      final db = FirebaseFirestore.instance;
+      db.collection('phones').snapshots().listen((q) {
+        phones = q.docs.map((d) => Phone.fromMap(d.id, d.data())).toList()
+          ..sort((a, b) => b.ts.compareTo(a.ts));
+        notifyListeners();
+      }, onError: _err);
+      db.collection('news').snapshots().listen((q) {
+        news = q.docs.map((d) => NewsItem.fromMap(d.id, d.data())).toList()
+          ..sort((a, b) => b.ts.compareTo(a.ts));
+        notifyListeners();
+      }, onError: _err);
+      final m = FirebaseMessaging.instance;
+      await m.requestPermission();
+      await m.subscribeToTopic('all');
+    } catch (e) {
+      _err(e);
+    }
   }
 }
 
