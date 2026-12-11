@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,8 +23,11 @@ jobs:
           flutter create --org com.yasser --project-name mobile_reviews --platforms android .
           rm -rf lib test
           cp -r /tmp/lib_backup lib
-          flutter pub add shared_preferences
-          sed -i 's/android:label="[^"]*"/android:label="مراجعة الموبايلات"/' android/app/src/main/AndroidManifest.xml
+          flutter pub add shared_preferences firebase_core cloud_firestore firebase_messaging
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="[^"]*"/android:label="مراجعة الموبايلات"/' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' $M
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
