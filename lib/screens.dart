@@ -71,7 +71,8 @@ class PhoneTile extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(p.name, style: Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                  Text('${p.brand} · ${s.t('rel')} ${p.year} · ${p.v[4]}', style: Theme.of(c).textTheme.bodySmall),
+                  Text([p.brand, p.val('launch_date'), p.val('memory_ram')].where((e) => e.isNotEmpty).join(' · '),
+                      style: Theme.of(c).textTheme.bodySmall),
                 ]),
               ),
             ]),
@@ -104,8 +105,12 @@ class PhoneHero extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(p.name, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-            Text('${p.brand} · ${p.year}', style: const TextStyle(color: Colors.white70)),
-            Wrap(children: [chip(p.v[0]), chip('${p.v[4]} RAM'), chip(p.v[6].split(' /').first)]),
+            Text([p.brand, p.val('launch_date')].where((e) => e.isNotEmpty).join(' · '),
+                style: const TextStyle(color: Colors.white70)),
+            Wrap(children: [
+              for (final k in ['display_size', 'memory_ram', 'memory_storage'])
+                if (p.val(k).isNotEmpty) chip(p.val(k)),
+            ]),
           ]),
         ),
       ]),
@@ -132,66 +137,95 @@ class SpecCard extends StatelessWidget {
       );
 }
 
-List<Widget> specCards(AppState s, Phone p) => [
-      for (final sec in sections)
-        SpecCard(s.t('s_$sec'), [
-          for (var i = 0; i < fields.length; i++)
-            if (fields[i][0] == sec)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Text(fields[i][1], style: const TextStyle(color: Colors.grey)),
-                  const SizedBox(width: 14),
-                  Flexible(child: Text(p.v[i], textAlign: TextAlign.end)),
-                ]),
-              ),
-        ]),
-    ];
+Widget kvRow(String l, String v) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(flex: 2, child: Text(l, style: const TextStyle(color: Colors.grey))),
+        const SizedBox(width: 14),
+        Expanded(flex: 3, child: Text(v, textAlign: TextAlign.end)),
+      ]),
+    );
 
-List<Widget> compareCards(AppState s, Phone a, Phone b) => [
-      Row(children: [
-        for (final p in [a, b])
-          Expanded(
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(children: [
-                  Thumb(p),
-                  const SizedBox(height: 6),
-                  Text(p.name, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(p.brand, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                ]),
-              ),
+List<Widget> specCards(AppState s, Phone p) {
+  final out = <Widget>[];
+  for (final sec in schema) {
+    final rows = <Widget>[];
+    if (sec.id == 'price') {
+      for (final r in p.prices) {
+        rows.add(kvRow(r[0], r[1]));
+      }
+    } else {
+      for (final x in sec.f) {
+        final v = p.val('${sec.id}_${x.id}');
+        if (v.isNotEmpty) rows.add(kvRow(s.name(x.ar, x.en), v));
+      }
+    }
+    if (rows.isNotEmpty) out.add(SpecCard(s.name(sec.ar, sec.en), rows));
+  }
+  return out;
+}
+
+List<Widget> compareCards(AppState s, Phone a, Phone b) {
+  String pv(Phone p) => p.prices.map((r) => '${r[0]}: ${r[1]}').join('\n');
+  Widget cell(BuildContext c, String t, bool diff) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: diff ? Theme.of(c).colorScheme.primaryContainer : null,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(t.isEmpty ? '-' : t),
+        ),
+      );
+  final out = <Widget>[
+    Row(children: [
+      for (final p in [a, b])
+        Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(children: [
+                Thumb(p),
+                const SizedBox(height: 6),
+                Text(p.name, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(p.brand, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              ]),
             ),
           ),
-      ]),
-      for (final sec in sections)
-        SpecCard(s.t('s_$sec'), [
-          for (var i = 0; i < fields.length; i++)
-            if (fields[i][0] == sec)
-              Builder(builder: (c) {
-                final diff = a.v[i] != b.v[i];
-                Widget cell(String t) => Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: diff ? Theme.of(c).colorScheme.primaryContainer : null,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(t),
-                      ),
-                    );
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(fields[i][1], style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Row(children: [cell(a.v[i]), const SizedBox(width: 8), cell(b.v[i])]),
-                  ]),
-                );
-              }),
-        ]),
-    ];
+        ),
+    ]),
+  ];
+  for (final sec in schema) {
+    final rows = <List<String>>[];
+    if (sec.id == 'price') {
+      rows.add([s.name(sec.ar, sec.en), pv(a), pv(b)]);
+    } else {
+      for (final x in sec.f) {
+        rows.add([s.name(x.ar, x.en), a.val('${sec.id}_${x.id}'), b.val('${sec.id}_${x.id}')]);
+      }
+    }
+    final shown = rows.where((r) => r[1].isNotEmpty || r[2].isNotEmpty).toList();
+    if (shown.isEmpty) continue;
+    out.add(SpecCard(s.name(sec.ar, sec.en), [
+      for (final r in shown)
+        Builder(
+          builder: (c) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(r[0], style: const TextStyle(color: Colors.grey, fontSize: 12)),
+              const SizedBox(height: 4),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                cell(c, r[1], r[1] != r[2]),
+                const SizedBox(width: 8),
+                cell(c, r[2], r[1] != r[2]),
+              ]),
+            ]),
+          ),
+        ),
+    ]));
+  }
+  return out;
+}
 
 // ---------- Phones tab ----------
 class PhonesTab extends StatelessWidget {
