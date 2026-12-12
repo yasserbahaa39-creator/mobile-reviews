@@ -54,10 +54,11 @@ class Thumb extends StatelessWidget {
 }
 
 class PhoneTile extends StatelessWidget {
-  const PhoneTile(this.s, this.p, this.onTap, {super.key});
+  const PhoneTile(this.s, this.p, this.onTap, {super.key, this.details = false});
   final AppState s;
   final Phone p;
   final VoidCallback onTap;
+  final bool details;
   @override
   Widget build(BuildContext c) => Card(
         child: InkWell(
@@ -75,6 +76,12 @@ class PhoneTile extends StatelessWidget {
                       style: Theme.of(c).textTheme.bodySmall),
                 ]),
               ),
+              if (details) ...[
+                const SizedBox(width: 8),
+                Text(s.t('details'),
+                    style: TextStyle(color: Theme.of(c).colorScheme.primary, fontWeight: FontWeight.bold)),
+                Icon(Icons.chevron_right_rounded, size: 22, color: Theme.of(c).colorScheme.primary),
+              ],
             ]),
           ),
         ),
@@ -234,36 +241,25 @@ class PhonesTab extends StatelessWidget {
   @override
   Widget build(BuildContext c) => Scaffold(
         appBar: bar(c, s.t('phones')),
-        body: GridView.count(
-          padding: const EdgeInsets.all(16),
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.5,
-          children: [
-            for (var i = 0; i < brands.length; i++)
-              Material(
-                color: i == 0 ? Theme.of(c).colorScheme.primary : Theme.of(c).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => BrandScreen(s, brands[i]))),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(brands[i],
-                          style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: i == 0 ? Theme.of(c).colorScheme.onPrimary : null)),
-                      Text('${s.phones.where((p) => p.brand == brands[i]).length} ${s.t('count')}',
-                          style: TextStyle(color: i == 0 ? Theme.of(c).colorScheme.onPrimary : Colors.grey)),
-                    ]),
-                  ),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          for (final b in brands)
+            Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => BrandScreen(s, b))),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+                  child: Row(children: [
+                    Text(b, style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    Text('${s.phones.where((p) => p.brand == b).length} ${s.t('count')}',
+                        style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  ]),
                 ),
               ),
-          ],
-        ),
+            ),
+        ]),
       );
 }
 
@@ -280,7 +276,7 @@ class BrandScreen extends StatelessWidget {
           ? Center(child: Text(s.t('empty')))
           : ListView(padding: const EdgeInsets.all(16), children: [
               for (final p in list)
-                PhoneTile(s, p, () => Navigator.push(c, MaterialPageRoute(builder: (_) => PhoneScreen(s, p)))),
+                PhoneTile(s, p, () => Navigator.push(c, MaterialPageRoute(builder: (_) => PhoneScreen(s, p))), details: true),
             ]),
     );
   });
