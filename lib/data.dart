@@ -72,7 +72,7 @@ const brands = ['Samsung', 'Apple', 'Oppo', 'Realme', 'Xiaomi', 'OnePlus'];
 
 const tr = <String, Map<String, String>>{
   'en': {
-    'app': 'Mobile Reviews', 'phones': 'Phones', 'compare': 'Compare', 'news': 'News', 'settings': 'Settings',
+    'app': 'Mobile Reviews', 'details': 'Details', 'phones': 'Phones', 'compare': 'Compare', 'news': 'News', 'settings': 'Settings',
     'count': 'phones', 'rel': 'Released', 'appearance': 'Appearance', 'light': 'Light', 'dark': 'Dark',
     'system': 'System default', 'language': 'Language', 'pick1': 'Choose the first phone',
     'pick2': 'Choose the second phone', 'cmpHint': 'Pick a phone to see its details, then pick another one to compare.',
@@ -81,7 +81,7 @@ const tr = <String, Map<String, String>>{
     's_Connectivity': 'Connectivity', 's_Features': 'Other features',
   },
   'ar': {
-    'app': 'مراجعة الموبايلات', 'phones': 'الموبايلات', 'compare': 'مقارنة', 'news': 'الأخبار', 'settings': 'الإعدادات',
+    'app': 'مراجعة الموبايلات', 'details': 'التفاصيل', 'phones': 'الموبايلات', 'compare': 'مقارنة', 'news': 'الأخبار', 'settings': 'الإعدادات',
     'count': 'موبايل', 'rel': 'صدر', 'appearance': 'طريقة العرض', 'light': 'فاتح', 'dark': 'داكن',
     'system': 'حسب الجهاز', 'language': 'لغة التطبيق', 'pick1': 'اختار الموبايل الأول',
     'pick2': 'اختار الموبايل التاني', 'cmpHint': 'اختار موبايل عشان تشوف تفاصيله، وبعدها اختار موبايل تاني للمقارنة.',
