@@ -33,6 +33,7 @@ class AppState extends ChangeNotifier {
 
   String t(String k) => tr[lang]![k] ?? tr['en']![k] ?? k;
   bool get rtl => lang == 'ar';
+  String name(String ar, String en) => lang == 'ar' ? ar : en;
   ThemeMode get mode => theme == 'light'
       ? ThemeMode.light
       : theme == 'dark'
