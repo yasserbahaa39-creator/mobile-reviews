@@ -9,23 +9,32 @@
 @media (prefers-color-scheme:dark){:root{--bg:#060d20;--card:#0d1a38;--ink:#e8f0ff;--mute:#8fa3c9;--line:#18284d;--acc:#38bdf8}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.5}
-main{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+main{max-width:600px;margin:0 auto;padding:16px 16px 60px}
 h1{font-size:22px;margin:8px 0 14px}
-h2{font-size:17px;margin:22px 0 10px;color:var(--acc)}
+h2{font-size:17px;margin:22px 0 6px;color:var(--acc);border-top:1px solid var(--line);padding-top:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;width:100%;margin-top:14px}
 button.sec{background:var(--line);color:var(--ink)}
 button.del{background:none;color:#d33;border:1px solid #d33;width:auto;padding:6px 12px;margin:0}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button.ed{background:none;color:var(--acc);border:1px solid var(--acc);width:auto;padding:6px 12px;margin:0}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{margin:0;flex:1;min-width:110px;padding:10px 8px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row small{color:var(--mute);display:block}
-#prev img,.th{max-width:110px;max-height:110px;border-radius:10px;background:#fff;object-fit:contain}
-#msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:520px;margin:auto;padding:12px;border-radius:12px;background:#0a7a3d;color:#fff;text-align:center;display:none}
+.acts{display:flex;gap:6px}
+.ck{display:inline-flex;align-items:center;gap:6px;margin:4px 0 0 14px;color:var(--ink);font-size:15px}
+.ck input{width:auto}
+.prow{display:flex;gap:8px;margin-top:8px}
+.prow input{flex:1}
+.prow button{margin:0;width:auto;padding:8px 14px}
+#editBar{background:#fff3cd;color:#664d03;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+#editBar button{margin-top:8px;background:#664d03}
+#prev img{max-width:110px;max-height:110px;border-radius:10px;background:#fff;object-fit:contain}
+#msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:560px;margin:auto;padding:12px;border-radius:12px;background:#0a7a3d;color:#fff;text-align:center;display:none;z-index:9}
 #msg.err{background:#c0392b}
 [hidden]{display:none!important}
 </style>
@@ -42,19 +51,20 @@ button.del{background:none;color:#d33;border:1px solid #d33;width:auto;padding:6
 
 <section id="panel" hidden>
   <div class="tabs">
-    <button id="t1" class="on">إضافة موبايل</button>
+    <button id="t1" class="on">موبايل</button>
     <button id="t2">إضافة خبر</button>
     <button id="t3">المحتوى</button>
+    <button id="t4">الإشعارات</button>
   </div>
 
   <div id="v1" class="card">
+    <div id="editBar" hidden>جاري تعديل: <b id="editName"></b><button id="bCancel" type="button">إلغاء التعديل</button></div>
     <label>البراند</label><select id="p_brand"></select>
     <label>اسم الموبايل</label><input id="p_name" placeholder="Galaxy S26 Ultra">
-    <label>سنة الإصدار</label><input id="p_year" inputmode="numeric" placeholder="2026">
     <label>صورة الموبايل</label><input id="p_img" type="file" accept="image/*">
     <div id="prev"></div>
-    <h2>المواصفات</h2>
     <div id="specs"></div>
+    <label class="ck" style="margin-top:16px"><input type="checkbox" id="notify" checked> إرسال إشعار للمستخدمين</label>
     <button id="bPhone">حفظ الموبايل</button>
   </div>
 
@@ -63,12 +73,21 @@ button.del{background:none;color:#d33;border:1px solid #d33;width:auto;padding:6
     <label>نص الخبر</label><textarea id="n_body" rows="6"></textarea>
     <label>صورة (اختياري)</label><input id="n_img" type="file" accept="image/*">
     <div id="prevN"></div>
+    <label class="ck" style="margin-top:16px"><input type="checkbox" id="n_notify" checked> إرسال إشعار للمستخدمين</label>
     <button id="bNews">حفظ الخبر</button>
   </div>
 
   <div id="v3" hidden>
-    <h2>الموبايلات</h2><div id="lp" class="card"></div>
-    <h2>الأخبار</h2><div id="ln" class="card"></div>
+    <h2 style="border:0">الموبايلات</h2><div id="lp" class="card"></div>
+    <h2 style="border:0">الأخبار</h2><div id="ln" class="card"></div>
+  </div>
+
+  <div id="v4" class="card" hidden>
+    <p>الإشعارات التلقائية محتاجة ملف مفتاح من Firebase (Service account)، بيتحفظ على الجهاز اللي بتستخدمه بس.</p>
+    <p id="keySt"></p>
+    <label>اختار ملف المفتاح (JSON)</label><input id="keyFile" type="file" accept=".json,application/json">
+    <button class="sec" id="bTest">إرسال إشعار تجريبي</button>
+    <button class="sec" id="keyDel">مسح المفتاح من الجهاز ده</button>
   </div>
 
   <button class="sec" id="bOut">تسجيل خروج</button>
@@ -80,6 +99,7 @@ button.del{background:none;color:#d33;border:1px solid #d33;width:auto;padding:6
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+const SCHEMA=[{"id": "launch", "ar": "الإطلاق", "en": "Launch", "f": [{"id": "date", "ar": "تاريخ الإصدار", "en": "Release date", "t": "date"}]}, {"id": "body", "ar": "جسم الجهاز", "en": "Body", "f": [{"id": "dim", "ar": "الأبعاد", "en": "Dimensions", "t": "text"}, {"id": "weight", "ar": "الوزن", "en": "Weight", "t": "text"}, {"id": "protection", "ar": "الحماية", "en": "Protection", "t": "text"}, {"id": "sim", "ar": "الشريحة", "en": "SIM", "t": "text"}, {"id": "water", "ar": "مقاومة الماء", "en": "Water resistance", "t": "text"}]}, {"id": "display", "ar": "الشاشة", "en": "Display", "f": [{"id": "size", "ar": "الحجم", "en": "Size", "t": "text"}, {"id": "type", "ar": "نوع الشاشة", "en": "Type", "t": "text"}, {"id": "res", "ar": "الدقة", "en": "Resolution", "t": "text"}, {"id": "density", "ar": "الكثافة", "en": "Density", "t": "text"}, {"id": "brightness", "ar": "السطوع", "en": "Brightness", "t": "text"}, {"id": "refresh", "ar": "معدل التحديث", "en": "Refresh rate", "t": "text"}]}, {"id": "rear", "ar": "الكاميرا الخلفية", "en": "Rear camera", "f": [{"id": "cams", "ar": "الكاميرات", "en": "Cameras", "t": "area"}, {"id": "video", "ar": "تصوير الفيديو", "en": "Video", "t": "area"}]}, {"id": "front", "ar": "الكاميرا الأمامية (السيلفي)", "en": "Front camera (selfie)", "f": [{"id": "cams", "ar": "الكاميرات", "en": "Cameras", "t": "area"}, {"id": "video", "ar": "تصوير الفيديو", "en": "Video", "t": "area"}]}, {"id": "cpu", "ar": "المعالجات", "en": "Processors", "f": [{"id": "main", "ar": "المعالج الرئيسي", "en": "Main processor", "t": "text"}, {"id": "gpu", "ar": "معالج الرسوميات", "en": "GPU", "t": "text"}]}, {"id": "sensors", "ar": "الحساسات", "en": "Sensors", "f": [{"id": "fp", "ar": "بصمة الإصبع", "en": "Fingerprint", "t": "text"}, {"id": "types", "ar": "أنواع الحساسات", "en": "Sensor types", "t": "area"}]}, {"id": "audio", "ar": "الصوت", "en": "Audio", "f": [{"id": "spk", "ar": "مكبر الصوت", "en": "Loudspeaker", "t": "text"}, {"id": "jack", "ar": "مدخل 3.5 ملم", "en": "3.5mm jack", "t": "text"}, {"id": "dolby", "ar": "دولبي أتموس", "en": "Dolby Atmos", "t": "text"}]}, {"id": "network", "ar": "الشبكة", "en": "Network", "f": [{"id": "speed", "ar": "السرعة", "en": "Speed", "t": "text"}, {"id": "gen", "ar": "الأجيال", "en": "Generations", "t": "nets"}]}, {"id": "conn", "ar": "الاتصال", "en": "Connectivity", "f": [{"id": "wifi", "ar": "واي فاي", "en": "Wi-Fi", "t": "text"}, {"id": "bt", "ar": "بلوتوث", "en": "Bluetooth", "t": "text"}, {"id": "gps", "ar": "الموقع", "en": "Location (GPS)", "t": "text"}, {"id": "hotspot", "ar": "نقطة الاتصال القريبة (Hotspot)", "en": "Hotspot", "t": "text"}, {"id": "nfc", "ar": "الاتصال قريب المدى (NFC)", "en": "NFC", "t": "text"}, {"id": "radio", "ar": "الراديو", "en": "FM radio", "t": "text"}]}, {"id": "battery", "ar": "البطارية", "en": "Battery", "f": [{"id": "cap", "ar": "السعة", "en": "Capacity", "t": "text"}, {"id": "type", "ar": "النوع", "en": "Type", "t": "text"}, {"id": "port", "ar": "منفذ الشحن", "en": "Charging port", "t": "text"}, {"id": "wired", "ar": "الشحن السلكي", "en": "Wired charging", "t": "text"}, {"id": "wireless", "ar": "الشحن اللاسلكي", "en": "Wireless charging", "t": "text"}, {"id": "reverse", "ar": "الشحن اللاسلكي العكسي", "en": "Reverse wireless charging", "t": "text"}]}, {"id": "memory", "ar": "الذاكرة", "en": "Memory", "f": [{"id": "ram", "ar": "الذاكرة العشوائية", "en": "RAM", "t": "text"}, {"id": "storage", "ar": "سعة التخزين", "en": "Storage capacity", "t": "text"}, {"id": "stype", "ar": "نوع ذاكرة التخزين", "en": "Storage type", "t": "text"}, {"id": "card", "ar": "كارت الذاكرة", "en": "Memory card", "t": "text"}]}, {"id": "system", "ar": "النظام", "en": "System", "f": [{"id": "os", "ar": "نظام التشغيل", "en": "Operating system", "t": "text"}, {"id": "ui", "ar": "واجهة المستخدم", "en": "User interface", "t": "text"}, {"id": "updates", "ar": "دعم التحديثات", "en": "Update support", "t": "text"}]}, {"id": "box", "ar": "العلبة", "en": "In the box", "f": [{"id": "contents", "ar": "المحتويات", "en": "Contents", "t": "area"}]}, {"id": "colors", "ar": "الألوان", "en": "Colors", "f": [{"id": "list", "ar": "الألوان", "en": "Available colors", "t": "area"}]}, {"id": "price", "ar": "السعر", "en": "Price", "f": []}];
 firebase.initializeApp({
   apiKey:"AIzaSyBbtQ8H9P4OH_eH5pQ72pa7UNfGd9yW9N8",
   authDomain:"mobile-reviews-d8ebc.firebaseapp.com",
@@ -89,12 +109,64 @@ firebase.initializeApp({
 const auth=firebase.auth(), db=firebase.firestore();
 const $=id=>document.getElementById(id);
 const BR=["Samsung","Apple","Oppo","Realme","Xiaomi","OnePlus"];
-const F=[["Display","Size"],["Display","Type"],["Display","Refresh rate"],["Display","Resolution"],["RAM","Memory"],["RAM","Chipset"],["Storage","Internal"],["Storage","Card slot"],["Network","Generations"],["Network","SIM"],["Connectivity","Wi-Fi"],["Connectivity","Bluetooth"],["Connectivity","NFC"],["Connectivity","USB"],["Features","Battery"],["Features","Main camera"],["Features","Water resistance"],["Features","Extras"]];
-let imgP="",imgN="";
+const NETS=["2G","3G","4G","5G"];
+const PROJECT="mobile-reviews-d8ebc";
+let imgP="",imgN="",editId=null;
 
-function msg(t,err){const m=$("msg");m.textContent=t;m.className=err?"err":"";m.style.display="block";setTimeout(()=>m.style.display="none",3500)}
+function msg(t,err){const m=$("msg");m.textContent=t;m.className=err?"err":"";m.style.display="block";clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display="none",4500)}
 $("p_brand").innerHTML=BR.map(b=>`<option>${b}</option>`).join("");
-let last="";$("specs").innerHTML=F.map((f,i)=>{const h=f[0]!==last?`<h2 style="font-size:14px">${f[0]}</h2>`:"";last=f[0];return h+`<label>${f[1]}</label><input id="f${i}">`}).join("");
+
+function inputFor(sec,f){
+  const id=`x_${sec.id}_${f.id}`;
+  if(f.t==="date")return `<input type="date" id="${id}">`;
+  if(f.t==="area")return `<textarea id="${id}" rows="3"></textarea>`;
+  if(f.t==="nets")return `<div id="${id}">${NETS.map(n=>`<label class="ck"><input type="checkbox" value="${n}"> ${n}</label>`).join("")}</div>`;
+  return `<input id="${id}">`;
+}
+$("specs").innerHTML=SCHEMA.map(sec=>`<h2>${sec.ar}</h2>`+(sec.id==="price"
+  ?`<div id="prices"></div><button type="button" class="sec" id="addPrice">+ إضافة سعر</button>`
+  :sec.f.map(f=>`<label>${f.ar}</label>`+inputFor(sec,f)).join(""))).join("");
+
+function addPrice(l="",p=""){
+  const d=document.createElement("div");d.className="prow";
+  d.innerHTML=`<input class="pl" placeholder="الإصدار (مثال: 256GB / 12GB)"><input class="pp" placeholder="السعر">`;
+  d.querySelector(".pl").value=l;d.querySelector(".pp").value=p;
+  const x=document.createElement("button");x.type="button";x.className="del";x.textContent="×";x.onclick=()=>d.remove();
+  d.append(x);$("prices").append(d);
+}
+$("addPrice").onclick=()=>addPrice();
+
+function vals(){
+  const s={};
+  SCHEMA.forEach(sec=>sec.f.forEach(f=>{
+    const id=`x_${sec.id}_${f.id}`;let v="";
+    if(f.t==="nets")v=[...$(id).querySelectorAll("input:checked")].map(i=>i.value).join(" / ");
+    else v=$(id).value.trim();
+    if(v)s[`${sec.id}_${f.id}`]=v;
+  }));
+  const prices=[...document.querySelectorAll("#prices .prow")].map(r=>({l:r.querySelector(".pl").value.trim(),p:r.querySelector(".pp").value.trim()})).filter(x=>x.l||x.p);
+  return {s,prices};
+}
+function clearForm(){
+  editId=null;imgP="";$("p_name").value="";$("p_img").value="";$("prev").innerHTML="";
+  SCHEMA.forEach(sec=>sec.f.forEach(f=>{const el=$(`x_${sec.id}_${f.id}`);if(f.t==="nets")el.querySelectorAll("input").forEach(i=>i.checked=false);else el.value=""}));
+  $("prices").innerHTML="";addPrice();$("editBar").hidden=true;$("bPhone").textContent="حفظ الموبايل";
+}
+function fill(d){
+  clearForm();
+  $("p_brand").value=d.brand;$("p_name").value=d.name;
+  SCHEMA.forEach(sec=>sec.f.forEach(f=>{
+    const el=$(`x_${sec.id}_${f.id}`),v=(d.s||{})[`${sec.id}_${f.id}`]||"";
+    if(f.t==="nets"){const set=v.split("/").map(x=>x.trim());el.querySelectorAll("input").forEach(i=>i.checked=set.includes(i.value))}
+    else el.value=v;
+  }));
+  $("prices").innerHTML="";(d.prices||[]).forEach(x=>addPrice(x.l,x.p));if(!(d.prices||[]).length)addPrice();
+  if(d.img)$("prev").innerHTML=`<img src="data:image/jpeg;base64,${d.img}">`;
+  editId=d.id;$("editBar").hidden=false;$("editName").textContent=d.name;$("bPhone").textContent="حفظ التعديلات";
+  tab("1");window.scrollTo(0,0);
+}
+$("bCancel").onclick=clearForm;
+clearForm();
 
 function readImg(file,cb){
   const r=new FileReader();
@@ -109,32 +181,71 @@ function readImg(file,cb){
 $("p_img").onchange=e=>{const f=e.target.files[0];if(f)readImg(f,b=>{imgP=b;$("prev").innerHTML=`<img src="data:image/jpeg;base64,${b}">`})};
 $("n_img").onchange=e=>{const f=e.target.files[0];if(f)readImg(f,b=>{imgN=b;$("prevN").innerHTML=`<img src="data:image/jpeg;base64,${b}" style="max-width:100%;border-radius:10px">`})};
 
-function tab(n){["1","2","3"].forEach(k=>{$("v"+k).hidden=k!==n;$("t"+k).className=k===n?"on":""})}
-["1","2","3"].forEach(k=>$("t"+k).onclick=()=>tab(k));
+function tab(n){["1","2","3","4"].forEach(k=>{$("v"+k).hidden=k!==n;$("t"+k).className=k===n?"on":""})}
+["1","2","3","4"].forEach(k=>$("t"+k).onclick=()=>tab(k));
 
 $("bLogin").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).catch(e=>msg("فشل الدخول: "+e.message,1));
 $("bOut").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{$("login").hidden=!!u;$("panel").hidden=!u;if(u)watch()});
+auth.onAuthStateChanged(u=>{$("login").hidden=!!u;$("panel").hidden=!u;if(u){watch();showKey()}});
 
+/* ---------- الإشعارات (FCM v1 من المتصفح) ---------- */
+const b64u=b=>btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64o=o=>b64u(unescape(encodeURIComponent(JSON.stringify(o))));
+async function accessToken(k){
+  const now=Math.floor(Date.now()/1000);
+  const head=b64o({alg:"RS256",typ:"JWT"});
+  const claim=b64o({iss:k.client_email,scope:"https://www.googleapis.com/auth/firebase.messaging",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600});
+  const der=Uint8Array.from(atob(k.private_key.replace(/-----[^-]+-----/g,"").replace(/\s+/g,"")),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey("pkcs8",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(head+"."+claim));
+  const r=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:"grant_type="+encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")+"&assertion="+head+"."+claim+"."+b64u(String.fromCharCode(...new Uint8Array(sig)))});
+  const j=await r.json();if(!j.access_token)throw new Error(j.error_description||j.error||"فشل الحصول على التصريح");
+  return j.access_token;
+}
+async function sendPush(title,body){
+  const k=keyInfo();if(!k)throw new Error("مفتاح الإشعارات مش مضاف (تابة الإشعارات)");
+  const t=await accessToken(k);
+  const r=await fetch(`https://fcm.googleapis.com/v1/projects/${PROJECT}/messages:send`,{method:"POST",
+    headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},
+    body:JSON.stringify({message:{topic:"all",notification:{title,body},android:{priority:"HIGH"}}})});
+  if(!r.ok)throw new Error((await r.text()).slice(0,300));
+}
+async function push(t,b){try{await sendPush(t,b);msg("تم إرسال الإشعار 🔔")}catch(e){msg("اتحفظ، لكن الإشعار فشل: "+e.message,1)}}
+function keyInfo(){try{return JSON.parse(localStorage.getItem("sa"))}catch(e){return null}}
+function showKey(){const k=keyInfo();$("keySt").textContent=k?"المفتاح مضاف على الجهاز ده ✅":"المفتاح غير مضاف: الإشعارات التلقائية مقفولة."}
+$("keyFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const j=JSON.parse(t);if(j.project_id!==PROJECT||!j.private_key||!j.client_email)throw new Error("الملف ده مش مفتاح المشروع ده");
+    localStorage.setItem("sa",JSON.stringify(j));showKey();e.target.value="";msg("تم حفظ المفتاح على الجهاز ده ✅")}).catch(err=>msg(err.message,1))};
+$("keyDel").onclick=()=>{localStorage.removeItem("sa");showKey();msg("اتمسح المفتاح من الجهاز ده")};
+$("bTest").onclick=()=>push("اختبار","ده إشعار تجريبي من لوحة التحكم");
+
+/* ---------- الحفظ ---------- */
 $("bPhone").onclick=async()=>{
   const name=$("p_name").value.trim();if(!name)return msg("اكتب اسم الموبايل",1);
+  const {s,prices}=vals();const data={brand:$("p_brand").value,name,s,prices,upd:Date.now()};
+  const isEdit=!!editId;
   try{
-    await db.collection("phones").add({brand:$("p_brand").value,name,year:$("p_year").value.trim()||"-",img:imgP,v:F.map((f,i)=>$("f"+i).value.trim()||"-"),ts:Date.now()});
-    msg("تم حفظ الموبايل ✅");
-    $("p_name").value="";$("p_year").value="";$("p_img").value="";$("prev").innerHTML="";imgP="";F.forEach((f,i)=>$("f"+i).value="");
-  }catch(e){msg("فشل الحفظ: "+e.message,1)}
+    if(isEdit){if(imgP)data.img=imgP;await db.collection("phones").doc(editId).update(data)}
+    else{data.img=imgP;data.ts=Date.now();await db.collection("phones").add(data)}
+  }catch(e){return msg("فشل الحفظ: "+e.message,1)}
+  msg(isEdit?"تم حفظ التعديلات ✅":"تم حفظ الموبايل ✅");
+  if($("notify").checked)await push(isEdit?"تحديث: "+name:"موبايل جديد: "+name,isEdit?"اتعدلت مواصفات "+name+" في التطبيق":"اتضاف "+name+" في التطبيق");
+  clearForm();
 };
 $("bNews").onclick=async()=>{
   const title=$("n_title").value.trim();if(!title)return msg("اكتب عنوان الخبر",1);
-  try{
-    await db.collection("news").add({title,body:$("n_body").value.trim(),img:imgN,date:new Date().toISOString().slice(0,10),ts:Date.now()});
-    msg("تم حفظ الخبر ✅");
-    $("n_title").value="";$("n_body").value="";$("n_img").value="";$("prevN").innerHTML="";imgN="";
-  }catch(e){msg("فشل الحفظ: "+e.message,1)}
+  const body=$("n_body").value.trim();
+  try{await db.collection("news").add({title,body,img:imgN,date:new Date().toISOString().slice(0,10),ts:Date.now()})}
+  catch(e){return msg("فشل الحفظ: "+e.message,1)}
+  msg("تم حفظ الخبر ✅");
+  if($("n_notify").checked)await push(title,body.slice(0,120)||"خبر جديد في التطبيق");
+  $("n_title").value="";$("n_body").value="";$("n_img").value="";$("prevN").innerHTML="";imgN="";
 };
 
+/* ---------- القوائم ---------- */
 let watching=false;
-function list(col,box,sub){
+function list(col,box,sub,onEdit){
   db.collection(col).onSnapshot(q=>{
     const d=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));
     box.innerHTML="";
@@ -145,13 +256,17 @@ function list(col,box,sub){
       const b=document.createElement("b");b.textContent=x.name||x.title;
       const s=document.createElement("small");s.textContent=sub(x);
       t.append(b,s);
+      const a=document.createElement("div");a.className="acts";
+      if(onEdit){const e=document.createElement("button");e.className="ed";e.textContent="تعديل";e.onclick=()=>onEdit(x);a.append(e)}
       const del=document.createElement("button");del.className="del";del.textContent="حذف";
       del.onclick=()=>{if(confirm("متأكد من الحذف؟"))db.collection(col).doc(x.id).delete().catch(e=>msg(e.message,1))};
-      r.append(t,del);box.append(r);
+      a.append(del);r.append(t,a);box.append(r);
     });
   },e=>msg(e.message,1));
 }
-function watch(){if(watching)return;watching=true;list("phones",$("lp"),x=>x.brand+" · "+x.year);list("news",$("ln"),x=>x.date)}
+function watch(){if(watching)return;watching=true;
+  list("phones",$("lp"),x=>x.brand+" · "+((x.s&&x.s.launch_date)||""),fill);
+  list("news",$("ln"),x=>x.date)}
 </script>
 </body>
 </html>
