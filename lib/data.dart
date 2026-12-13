@@ -68,7 +68,7 @@ const schema = [
   Sec('price', 'السعر', 'Price', []),
 ];
 
-const brands = ['Samsung', 'Apple', 'Oppo', 'Realme', 'Xiaomi', 'OnePlus'];
+const brands = ['Samsung', 'Apple', 'Oppo', 'Realme', 'Xiaomi', 'OnePlus', 'Honor', 'Huawei', 'Vivo', 'Infinix'];
 
 const tr = <String, Map<String, String>>{
   'en': {
