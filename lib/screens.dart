@@ -29,7 +29,7 @@ class GlassBg extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final dark = Theme.of(c).brightness == Brightness.dark;
-    return Stack(children: [
+    return Stack(fit: StackFit.expand, children: [
       Positioned.fill(
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -49,6 +49,16 @@ class GlassBg extends StatelessWidget {
       child,
     ]);
   }
+}
+
+class GlassPage extends StatelessWidget {
+  const GlassPage({super.key, this.appBar, required this.body, this.bottom});
+  final PreferredSizeWidget? appBar;
+  final Widget body;
+  final Widget? bottom;
+  @override
+  Widget build(BuildContext c) =>
+      GlassBg(child: Scaffold(appBar: appBar, body: body, bottomNavigationBar: bottom));
 }
 
 class Glass extends StatelessWidget {
@@ -357,7 +367,7 @@ class BrandScreen extends StatelessWidget {
   @override
   Widget build(BuildContext c) => ListenableBuilder(listenable: s, builder: (c, _) {
     final list = s.phones.where((p) => p.brand == brand).toList();
-    return Scaffold(
+    return GlassPage(
       appBar: bar(c, brand, back: true),
       body: list.isEmpty
           ? Center(child: Text(s.t('empty')))
@@ -374,7 +384,7 @@ class PhoneScreen extends StatelessWidget {
   final AppState s;
   final Phone p;
   @override
-  Widget build(BuildContext c) => Scaffold(
+  Widget build(BuildContext c) => GlassPage(
         appBar: bar(c, p.name, back: true),
         body: ListView(padding: const EdgeInsets.all(16), children: [PhoneHero(p), ...specCards(s, p)]),
       );
@@ -433,7 +443,7 @@ class PickScreen extends StatelessWidget {
   @override
   Widget build(BuildContext c) => ListenableBuilder(
         listenable: s,
-        builder: (c, _) => Scaffold(
+        builder: (c, _) => GlassPage(
           appBar: bar(c, s.t(exclude == null ? 'pick1' : 'pick2'), back: true),
           body: ListView(padding: const EdgeInsets.all(16), children: [
             for (final p in s.phones.where((p) => p.id != exclude?.id)) PhoneTile(s, p, () => Navigator.pop(c, p)),
