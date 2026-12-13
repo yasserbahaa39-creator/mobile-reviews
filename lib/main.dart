@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -87,6 +89,13 @@ class App extends StatelessWidget {
   ThemeData _theme(Brightness b) => ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0A7FD1), brightness: b),
+        scaffoldBackgroundColor: Colors.transparent,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          surfaceTintColor: Colors.transparent,
+        ),
       );
 
   @override
@@ -100,7 +109,7 @@ class App extends StatelessWidget {
           darkTheme: _theme(Brightness.dark),
           builder: (_, child) => Directionality(
             textDirection: s.rtl ? TextDirection.rtl : TextDirection.ltr,
-            child: child!,
+            child: GlassBg(child: child!),
           ),
           home: Home(s),
         ),
@@ -120,18 +129,27 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     final s = widget.s;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final tabs = [PhonesTab(s), CompareTab(s), NewsTab(s), SettingsTab(s)];
     return Scaffold(
       body: IndexedStack(index: i, children: tabs),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: i,
-        onDestinationSelected: (v) => setState(() => i = v),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.smartphone_rounded), label: s.t('phones')),
-          NavigationDestination(icon: const Icon(Icons.compare_arrows_rounded), label: s.t('compare')),
-          NavigationDestination(icon: const Icon(Icons.newspaper_rounded), label: s.t('news')),
-          NavigationDestination(icon: const Icon(Icons.settings_rounded), label: s.t('settings')),
-        ],
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: NavigationBar(
+            backgroundColor: dark ? Colors.white.withValues(alpha: .07) : Colors.white.withValues(alpha: .55),
+            elevation: 0,
+            surfaceTintColor: Colors.transparent,
+            selectedIndex: i,
+            onDestinationSelected: (v) => setState(() => i = v),
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.smartphone_rounded), label: s.t('phones')),
+              NavigationDestination(icon: const Icon(Icons.compare_arrows_rounded), label: s.t('compare')),
+              NavigationDestination(icon: const Icon(Icons.newspaper_rounded), label: s.t('news')),
+              NavigationDestination(icon: const Icon(Icons.settings_rounded), label: s.t('settings')),
+            ],
+          ),
+        ),
       ),
     );
   }
