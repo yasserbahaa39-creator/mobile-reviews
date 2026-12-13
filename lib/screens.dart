@@ -1,9 +1,94 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'data.dart';
 import 'main.dart';
+
+
+class GlassBg extends StatelessWidget {
+  const GlassBg({super.key, required this.child});
+  final Widget child;
+
+  Widget _blob(Color col, double size, {double? top, double? bottom, double? left, double? right}) => Positioned(
+        top: top,
+        bottom: bottom,
+        left: left,
+        right: right,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(colors: [col, col.withValues(alpha: 0)]),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext c) {
+    final dark = Theme.of(c).brightness == Brightness.dark;
+    return Stack(children: [
+      Positioned.fill(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: dark
+                  ? const [Color(0xFF030B1E), Color(0xFF061633), Color(0xFF0A1E45)]
+                  : const [Color(0xFFE6F0FF), Color(0xFFF1EBFF), Color(0xFFE3F7FB)],
+            ),
+          ),
+        ),
+      ),
+      _blob(dark ? const Color(0xAA0EA5E9) : const Color(0xAA60A5FA), 420, top: -120, right: -140),
+      _blob(dark ? const Color(0x887C3AED) : const Color(0x88C4B5FD), 380, top: 260, left: -180),
+      _blob(dark ? const Color(0x8806B6D4) : const Color(0x8867E8F9), 420, bottom: -140, right: -120),
+      child,
+    ]);
+  }
+}
+
+class Glass extends StatelessWidget {
+  const Glass({super.key, required this.child, this.margin = EdgeInsets.zero, this.radius = 18});
+  final Widget child;
+  final EdgeInsetsGeometry margin;
+  final double radius;
+
+  @override
+  Widget build(BuildContext c) {
+    final dark = Theme.of(c).brightness == Brightness.dark;
+    final r = BorderRadius.circular(radius);
+    return Padding(
+      padding: margin,
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: r,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: dark
+                    ? [Colors.white.withValues(alpha: .14), Colors.white.withValues(alpha: .04)]
+                    : [Colors.white.withValues(alpha: .78), Colors.white.withValues(alpha: .42)],
+              ),
+              border: Border.all(
+                color: dark ? Colors.white.withValues(alpha: .20) : Colors.white.withValues(alpha: .95),
+                width: 1.1,
+              ),
+            ),
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 Widget backBtn(BuildContext c) => Padding(
       padding: const EdgeInsetsDirectional.only(start: 12),
@@ -60,7 +145,8 @@ class PhoneTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool details;
   @override
-  Widget build(BuildContext c) => Card(
+  Widget build(BuildContext c) => Glass(
+        margin: const EdgeInsets.symmetric(vertical: 5),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
@@ -130,7 +216,7 @@ class SpecCard extends StatelessWidget {
   final String title;
   final List<Widget> rows;
   @override
-  Widget build(BuildContext c) => Card(
+  Widget build(BuildContext c) => Glass(
         margin: const EdgeInsets.only(bottom: 12),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -188,7 +274,8 @@ List<Widget> compareCards(AppState s, Phone a, Phone b) {
     Row(children: [
       for (final p in [a, b])
         Expanded(
-          child: Card(
+          child: Glass(
+            margin: const EdgeInsets.all(4),
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Column(children: [
@@ -243,7 +330,7 @@ class PhonesTab extends StatelessWidget {
         appBar: bar(c, s.t('phones')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           for (final b in brands)
-            Card(
+            Glass(
               margin: const EdgeInsets.only(bottom: 10),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
@@ -365,8 +452,7 @@ class NewsTab extends StatelessWidget {
         body: ListView(padding: const EdgeInsets.all(16), children: [
           if (s.news.isEmpty) Text(s.t('noNews')),
           for (final n in s.news)
-            Card(
-              clipBehavior: Clip.antiAlias,
+            Glass(
               margin: const EdgeInsets.only(bottom: 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (imgProv(n.img) != null) Image(image: imgProv(n.img)!, height: 180, width: double.infinity, fit: BoxFit.cover),
@@ -391,7 +477,8 @@ class SettingsTab extends StatelessWidget {
   const SettingsTab(this.s, {super.key});
   final AppState s;
 
-  Widget opt(BuildContext c, String label, bool on, VoidCallback f) => Card(
+  Widget opt(BuildContext c, String label, bool on, VoidCallback f) => Glass(
+        margin: const EdgeInsets.symmetric(vertical: 5),
         child: ListTile(
           title: Text(label),
           trailing: Icon(on ? Icons.radio_button_checked : Icons.radio_button_off,
