@@ -90,6 +90,10 @@ class App extends StatelessWidget {
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0A7FD1), brightness: b),
         scaffoldBackgroundColor: Colors.transparent,
+        pageTransitionsTheme: const PageTransitionsTheme(builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        }),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -109,7 +113,7 @@ class App extends StatelessWidget {
           darkTheme: _theme(Brightness.dark),
           builder: (_, child) => Directionality(
             textDirection: s.rtl ? TextDirection.rtl : TextDirection.ltr,
-            child: GlassBg(child: child!),
+            child: child!,
           ),
           home: Home(s),
         ),
@@ -131,9 +135,9 @@ class _HomeState extends State<Home> {
     final s = widget.s;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final tabs = [PhonesTab(s), CompareTab(s), NewsTab(s), SettingsTab(s)];
-    return Scaffold(
+    return GlassPage(
       body: IndexedStack(index: i, children: tabs),
-      bottomNavigationBar: ClipRect(
+      bottom: ClipRect(
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: NavigationBar(
