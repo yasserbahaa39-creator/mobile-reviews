@@ -34,7 +34,9 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' $M
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 24/' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
           sed -i 's/^android {/android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }/' android/app/build.gradle.kts 2>/dev/null || true
-          flutter build apk --release
+          echo "===== ANALYZE ====="
+          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | grep -E "error" | head -40 || true
+          flutter build apk --release 2>&1 | tee build.log || { echo "===== ERRORS ====="; grep -n -i -E "error:|exception|went wrong|FAILURE" build.log | head -60; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: app-release
